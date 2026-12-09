@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 enum Gender { woman, man, nonbinary }
-enum Visibility { women, everyone }
 enum ProfileVisibility { women, everyone }
 
 class Photo {
@@ -33,7 +32,6 @@ class Profile {
   final String name;
   final int age;
   final Gender gender;
-  final Visibility visibleTo;
   final ProfileVisibility visibleTo;
 
   final String baseCity;

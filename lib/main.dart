@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'data/fake_profiles.dart';
+
+
 
 void main() {
   runApp(const SoloMateApp());
@@ -17,20 +20,16 @@ class SoloMateApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: cream,
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: const [
-              Text('🦕', style: TextStyle(fontSize: 64)),
-              SizedBox(height: 12),
-              Text(
-                'SoloMate',
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: forest),
-              ),
-              Text('Find a buddy for a moment', style: TextStyle(color: ink)),
-            ],
-          ),
-        ),
+
+
+        body: ListView(
+        children:fakeProfiles
+        .map((p) => ListTile(
+        title:Text(p.name),
+        subtitle:Text('${p.trip.city}· ${p.baseCity}'),
+      ))
+  .toList()
+)
       ),
     );
   }
