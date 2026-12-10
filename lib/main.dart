@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data/fake_profiles.dart';
-import 'widgets/profile_card.dart';
 import 'theme/colors.dart';
-
-
+import 'widgets/swipe_deck.dart';
 
 
 void main() {
@@ -18,6 +16,10 @@ class SoloMateApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: forest),
+        scaffoldBackgroundColor: cream,
+      ),
       home: Scaffold(
         backgroundColor: cream,
 
@@ -25,7 +27,7 @@ class SoloMateApp extends StatelessWidget {
         body: SafeArea(
           child:Padding(
             padding:const EdgeInsets.all(16),
-            child: ProfileCard(profile:fakeProfiles[1]),
+            child:SwipeDeck(profiles: fakeProfiles)
           ),
         ),
       ),
