@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'data/fake_profiles.dart';
+import 'widgets/profile_card.dart';
+import 'theme/colors.dart';
+
 
 
 
@@ -7,9 +10,6 @@ void main() {
   runApp(const SoloMateApp());
 }
 
-const forest = Color(0xFF3F6E2F);
-const cream = Color(0xFFFAFBF6);
-const ink = Color(0xFF1E2A18);
 
 class SoloMateApp extends StatelessWidget {
   const SoloMateApp({super.key});
@@ -22,14 +22,12 @@ class SoloMateApp extends StatelessWidget {
         backgroundColor: cream,
 
 
-        body: ListView(
-        children:fakeProfiles
-        .map((p) => ListTile(
-        title:Text(p.name),
-        subtitle:Text('${p.trip.city}· ${p.baseCity}'),
-      ))
-  .toList()
-)
+        body: SafeArea(
+          child:Padding(
+            padding:const EdgeInsets.all(16),
+            child: ProfileCard(profile:fakeProfiles[1]),
+          ),
+        ),
       ),
     );
   }
