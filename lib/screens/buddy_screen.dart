@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../data/shell_repository.dart';
 import '../models/incoming_shell.dart';
 import '../theme/colors.dart';
+import '../widgets/dino_avatar.dart';
 
 class BuddyScreen extends StatefulWidget {
-  const BuddyScreen({super.key});
+  final VoidCallback? onChanged;
+  const BuddyScreen({super.key, this.onChanged});
 
   @override
   State<BuddyScreen> createState() => _BuddyScreenState();
@@ -31,20 +34,25 @@ class _BuddyScreenState extends State<BuddyScreen> {
   }
 
   Future<void> respond(IncomingShell shell, String status) async {
-    await repo.respond(shell.id, status);   // 写进数据库
-    await load();                           // 重新读取，画面跟着更新
+    await repo.respond(shell.id, status); // 写进数据库
+    await load();
+    widget.onChanged?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     if (loading) return const Center(child: CircularProgressIndicator());
 
-    return RefreshIndicator(               // 往下拉可以刷新，像真正的 App
+    return RefreshIndicator(
+      // 往下拉可以刷新，像真正的 App
       onRefresh: load,
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text('Buddy', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+          const Text(
+            'Buddy',
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 4),
           const Text('Travellers who sent you a shell'),
           const SizedBox(height: 20),
@@ -52,31 +60,40 @@ class _BuddyScreenState extends State<BuddyScreen> {
           if (inbox.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 80),
-              child: Column(children: [
-                Text('🐚', style: TextStyle(fontSize: 48)),
-                SizedBox(height: 12),
-                Text('No shells yet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-              ]),
+              child: Column(
+                children: [
+                  Text('🐚', style: TextStyle(fontSize: 48)),
+                  SizedBox(height: 12),
+                  Text(
+                    'No shells yet',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
             ),
 
-       
-          ...inbox.map((s) => _ShellTile(
-                shell: s,
-                onAccept: () => respond(s, 'accepted'),
-                onDecline: () => respond(s, 'declined'),
-              )),
+          ...inbox.map(
+            (s) => _ShellTile(
+              shell: s,
+              onAccept: () => respond(s, 'accepted'),
+              onDecline: () => respond(s, 'declined'),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-
 class _ShellTile extends StatelessWidget {
   final IncomingShell shell;
   final VoidCallback onAccept;
   final VoidCallback onDecline;
-  const _ShellTile({required this.shell, required this.onAccept, required this.onDecline});
+  const _ShellTile({
+    required this.shell,
+    required this.onAccept,
+    required this.onDecline,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -84,40 +101,55 @@ class _ShellTile extends StatelessWidget {
     final accepted = shell.status == 'accepted';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),   // 卡片之间的间距
+      margin: const EdgeInsets.only(bottom: 12), // 卡片之间的间距
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
-          Row(children: [
-            CircleAvatar(
-              backgroundColor: p.photos.first.color,
-              child: Text(p.name[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-            ),
-            const SizedBox(width: 12),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text('Going to ${p.trip.city}'),
-            ]),
-          ]),
+          Row(
+            children: [
+              DinoAvatar(profile: p),
+
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  Text('Going to ${p.trip.city}'),
+                ],
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
 
-          Text('"${shell.message}"', style: const TextStyle(fontStyle: FontStyle.italic)),
+          Text(
+            '"${shell.message}"',
+            style: const TextStyle(fontStyle: FontStyle.italic),
+          ),
           const SizedBox(height: 12),
 
-        
           if (accepted)
-            const Text("🎉 You're travel buddies!",
-                style: TextStyle(color: forest, fontWeight: FontWeight.w800))
+            const Text(
+              "🎉 You're travel buddies!",
+              style: TextStyle(color: forest, fontWeight: FontWeight.w800),
+            )
           else
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,   // 按钮靠右
+              mainAxisAlignment: MainAxisAlignment.end, 
               children: [
-                TextButton(onPressed: onDecline, child: const Text('Decline')),
+                TextButton(onPressed: onDecline, child: const Text('Not now')),
                 const SizedBox(width: 8),
-                FilledButton(onPressed: onAccept, child: const Text('Accept')),
+                FilledButton(onPressed: onAccept, child: const Text('Say hi')),
               ],
             ),
         ],
