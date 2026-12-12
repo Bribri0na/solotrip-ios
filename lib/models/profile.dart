@@ -40,6 +40,7 @@ class Profile {
   final List<Photo> photos;
   final int verifiedTrips;
   final int? vouches;
+  final String? userId;
 
   const Profile({
     required this.id,
@@ -53,5 +54,40 @@ class Profile {
     required this.photos,
     required this.verifiedTrips,
     this.vouches,
+    this.userId,
   });
+
+ 
+factory Profile.fromMap(Map<String, dynamic> map) {
+  return Profile(
+    id: map['id'] as String,
+    userId: map['user_id'] as String?,
+    name: map['name'] as String,
+    age: map['age'] as int,
+    gender: Gender.values.byName(map['gender'] as String),            // 'woman' → Gender.woman
+    visibleTo: ProfileVisibility.values.byName(map['visible_to'] as String),
+    baseCity: map['base_city'] as String,
+    tagline: map['tagline'] as String,
+    trip: Trip(
+      city: map['trip_city'] as String,
+      country: map['trip_country'] as String,
+      startDate: DateTime.parse(map['trip_start'] as String),        // '2026-11-12' → DateTime
+      endDate: DateTime.parse(map['trip_end'] as String),
+      activities: List<String>.from(map['activities'] as List),
+    ),
+    photos: [
+      Photo(
+        id: '${map['id']}-1',
+        caption: map['photo_caption'] as String,
+        color: Color(int.parse('FF${map['photo_color']}', radix: 16)), // 'F4B183' → Color(0xFFF4B183)
+      ),
+    ],
+    verifiedTrips: map['verified_trips'] as int,
+    vouches: map['vouches'] as int?,
+  );
 }
+
+
+}
+
+

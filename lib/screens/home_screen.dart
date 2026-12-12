@@ -1,9 +1,12 @@
-
 import 'package:flutter/material.dart';
-import '../data/fake_profiles.dart';
-import '../data/me.dart';
-import '../logic/visibility.dart';
+
 import '../widgets/swipe_deck.dart';
+import '../main.dart';
+import '../data/profile_repository.dart';
+import '../models/profile.dart';
+import 'profile_screen.dart';
+import 'buddy_screen.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,21 +16,48 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int tab = 0;  
+  int tab = 0;
+
+  late Future<List<Profile>> feedFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    feedFuture = ProfileRepository().fetchFeed();
+  }
+
+  void refreshFeed() {
+    setState(() {
+      feedFuture = ProfileRepository().fetchFeed(); // 重新向数据库请求
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final feed = getFeed(me, fakeProfiles); 
-
     return Scaffold(
       body: SafeArea(
         child: IndexedStack(
           index: tab,
           children: [
-            Padding(padding: const EdgeInsets.all(16), child: SwipeDeck(profiles: feed)),
-            const Center(child: Text('Buddy')),
+            FutureBuilder<List<Profile>>(
+              future: feedFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SwipeDeck(profiles: snapshot.data!),
+                );
+              },
+            ),
+            const BuddyScreen(),
             const Center(child: Text('Messages')),
-            const Center(child: Text('Profile')),
+            ProfileScreen(onVisibilityChanged: refreshFeed),
           ],
         ),
       ),
@@ -35,10 +65,22 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.explore_outlined), label: 'Discover'),
-          NavigationDestination(icon: Icon(Icons.people_outline), label: 'Buddy'),
-          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), label: 'Messages'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            label: 'Discover',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.people_outline),
+            label: 'Buddy',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.chat_bubble_outline),
+            label: 'Messages',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
         ],
       ),
     );

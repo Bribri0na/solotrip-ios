@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../models/profile.dart';
-import '../theme/colors.dart';   
+import '../theme/colors.dart';
 import 'profile_card.dart';
+import '../logic/shells.dart';
+import 'shell_sheet.dart';
+import '../data/shell_repository.dart';
 
 class SwipeDeck extends StatefulWidget {
   final List<Profile> profiles;
@@ -16,6 +20,7 @@ class _SwipeDeckState extends State<SwipeDeck> {
   double dragX = 0;
   bool isDragging = false;
   bool flyingOut = false;
+  final List<SentShell> sent = [];
 
   void next() {
     setState(() {
@@ -28,25 +33,47 @@ class _SwipeDeckState extends State<SwipeDeck> {
 
   Future<void> swipe(int direction) async {
     setState(() {
-      isDragging = false;          
-      flyingOut = true;          
-      dragX = direction * 600.0;  
+      isDragging = false;
+      flyingOut = true;
+      dragX = direction * 600.0;
     });
     await Future.delayed(const Duration(milliseconds: 300));
     if (!mounted) return;
     next();
   }
 
+  Future<void> requestShell() async {
+    final profile = widget.profiles[index];
+
+    setState(() {
+      isDragging = false;
+      dragX = 0;
+    });
+
+    final shell = await showModalBottomSheet<SentShell>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => ShellSheet(profile: profile),
+    );
+
+    if (!mounted) return;
+    if (shell == null) return;
+
+    setState(() => sent.add(shell));
+    ShellRepository().send(toProfileId: profile.id, message: shell.message);
+    swipe(1);
+  }
 
   void release() {
     if (dragX > 110) {
-      swipe(1);                    
+      requestShell();
     } else if (dragX < -110) {
-      swipe(-1);                  
+      swipe(-1);
     } else {
       setState(() {
         isDragging = false;
-        dragX = 0;               
+        dragX = 0;
       });
     }
   }
@@ -72,7 +99,10 @@ class _SwipeDeckState extends State<SwipeDeck> {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 16),
-            OutlinedButton(onPressed: restart, child: const Text('Show them again')),
+            OutlinedButton(
+              onPressed: restart,
+              child: const Text('Show them again'),
+            ),
           ],
         ),
       );
@@ -81,7 +111,7 @@ class _SwipeDeckState extends State<SwipeDeck> {
     final current = widget.profiles[index];
 
     final shellOpacity = (dragX / 110).clamp(0.0, 1.0);
-    final nextOpacity = (-dragX / 110).clamp(0.0, 1.0);  
+    final nextOpacity = (-dragX / 110).clamp(0.0, 1.0);
 
     return Column(
       children: [
@@ -96,37 +126,36 @@ class _SwipeDeckState extends State<SwipeDeck> {
               duration: isDragging
                   ? Duration.zero
                   : flyingOut
-                      ? const Duration(milliseconds: 300)
-                      : const Duration(milliseconds: 700),
+                  ? const Duration(milliseconds: 300)
+                  : const Duration(milliseconds: 700),
               curve: flyingOut ? Curves.easeOut : Curves.elasticOut,
               transformAlignment: Alignment.center,
-              transform: Matrix4.translationValues(dragX, 0, 0)..rotateZ(dragX / 1000),
+              transform: Matrix4.translationValues(dragX, 0, 0)
+                ..rotateZ(dragX / 1000),
 
               child: Stack(
                 children: [
-                  ProfileCard(profile: current),   
+                  ProfileCard(profile: current),
 
-               
                   Positioned(
                     top: 56,
                     left: 20,
-                    child: Opacity(               
+                    child: Opacity(
                       opacity: shellOpacity,
                       child: Transform.rotate(
-                        angle: -0.2,              
+                        angle: -0.2,
                         child: const _Stamp(text: 'SHELL', color: forest),
                       ),
                     ),
                   ),
 
-                
                   Positioned(
                     top: 56,
                     right: 20,
                     child: Opacity(
                       opacity: nextOpacity,
                       child: Transform.rotate(
-                        angle: 0.2,               
+                        angle: 0.2,
                         child: const _Stamp(text: 'NEXT', color: sunset),
                       ),
                     ),
@@ -140,8 +169,14 @@ class _SwipeDeckState extends State<SwipeDeck> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            OutlinedButton(onPressed: () => swipe(-1), child: const Text('Next')),
-            FilledButton(onPressed: () => swipe(1), child: const Icon(Icons.favorite)),
+            OutlinedButton(
+              onPressed: () => swipe(-1),
+              child: const Text('Next'),
+            ),
+            FilledButton(
+              onPressed: requestShell,
+              child: const Text('🐚', style: TextStyle(fontSize: 22)),
+            ),
           ],
         ),
       ],
@@ -159,8 +194,8 @@ class _Stamp extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),   
-        border: Border.all(color: color, width: 3),   
+        color: Colors.white.withValues(alpha: 0.9),
+        border: Border.all(color: color, width: 3),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -169,8 +204,8 @@ class _Stamp extends StatelessWidget {
           color: color,
           fontSize: 22,
           fontWeight: FontWeight.w800,
-          letterSpacing: 2,                      
-      ),
+          letterSpacing: 2,
+        ),
       ),
     );
   }

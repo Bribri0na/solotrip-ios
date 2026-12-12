@@ -21,7 +21,6 @@ Future<void> main() async {
 
 final supabase = Supabase.instance.client;
 
-
 class SoloMateApp extends StatelessWidget {
   const SoloMateApp({super.key});
 
@@ -33,6 +32,17 @@ class SoloMateApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: forest),
         scaffoldBackgroundColor: cream,
       ),
+
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFE8EDE0),
+        child: Center(
+          child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth:430),
+          child:child,
+          )
+        ),
+      ),
+    
       home: StreamBuilder<AuthState> (
         stream: supabase.auth.onAuthStateChange,
         builder: (context, snapshot){
