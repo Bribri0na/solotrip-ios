@@ -4,6 +4,7 @@ import '../data/shell_repository.dart';
 import '../models/incoming_shell.dart';
 import '../theme/colors.dart';
 import '../widgets/dino_avatar.dart';
+import 'buddy_profile_screen.dart';
 
 class BuddyScreen extends StatefulWidget {
   final VoidCallback? onChanged;
@@ -39,12 +40,26 @@ class _BuddyScreenState extends State<BuddyScreen> {
     widget.onChanged?.call();
   }
 
+  void openProfile(IncomingShell shell) {
+    if (shell.status == 'accepted') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BuddyProfileScreen(profile: shell.from),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Say hi first to see their full profile')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (loading) return const Center(child: CircularProgressIndicator());
 
     return RefreshIndicator(
-      // 往下拉可以刷新，像真正的 App
       onRefresh: load,
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -77,6 +92,7 @@ class _BuddyScreenState extends State<BuddyScreen> {
               shell: s,
               onAccept: () => respond(s, 'accepted'),
               onDecline: () => respond(s, 'declined'),
+              onOpenProfile: () => openProfile(s),
             ),
           ),
         ],
@@ -89,10 +105,12 @@ class _ShellTile extends StatelessWidget {
   final IncomingShell shell;
   final VoidCallback onAccept;
   final VoidCallback onDecline;
+  final VoidCallback onOpenProfile;
   const _ShellTile({
     required this.shell,
     required this.onAccept,
     required this.onDecline,
+    required this.onOpenProfile,
   });
 
   @override
@@ -101,7 +119,7 @@ class _ShellTile extends StatelessWidget {
     final accepted = shell.status == 'accepted';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12), // 卡片之间的间距
+      margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -110,25 +128,28 @@ class _ShellTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              DinoAvatar(profile: p),
-
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    p.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
+          GestureDetector(
+            onTap: onOpenProfile,
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              children: [
+                DinoAvatar(profile: p),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
-                  Text('Going to ${p.trip.city}'),
-                ],
-              ),
-            ],
+                    Text('Going to ${p.trip.city}'),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -145,7 +166,7 @@ class _ShellTile extends StatelessWidget {
             )
           else
             Row(
-              mainAxisAlignment: MainAxisAlignment.end, 
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(onPressed: onDecline, child: const Text('Not now')),
                 const SizedBox(width: 8),

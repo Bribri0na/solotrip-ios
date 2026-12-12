@@ -6,6 +6,7 @@ import '../models/profile.dart';
 import 'profile_screen.dart';
 import 'buddy_screen.dart';
 import '../data/shell_repository.dart';
+import 'messages_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,12 +20,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
   late Future<List<Profile>> feedFuture;
   int pending = 0;
+  int version = 0;
 
   @override
   void initState() {
     super.initState();
     feedFuture = ProfileRepository().fetchFeed();
     loadPending();
+  }
+
+  void onBuddyChanged() {
+    loadPending();
+    setState(() => version++);
   }
 
   Future<void> loadPending() async {
@@ -65,8 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
             ),
-            BuddyScreen(onChanged: loadPending),
-            const Center(child: Text('Messages')),
+            BuddyScreen(onChanged: onBuddyChanged),
+            MessagesScreen(key: ValueKey(version)),
             ProfileScreen(onVisibilityChanged: refreshFeed),
           ],
         ),
