@@ -8,7 +8,7 @@ create table public.profiles (
   id             uuid primary key default gen_random_uuid(),
   user_id        uuid unique references auth.users(id) on delete cascade,
   name           text not null,
-  age            int  not null check (age >= 18),
+  age            int  check (age >= 18),
   gender         text not null check (gender in ('woman', 'man', 'nonbinary')),
   visible_to     text not null default 'everyone' check (visible_to in ('women', 'everyone')),
   base_city      text not null default '',

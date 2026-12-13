@@ -77,6 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       );
       widget.onDone();   
     } catch (e) {
+      debugPrint('Onboarding error: $e');
       setState(() => error = 'Could not save your profile. Please try again.');
     } finally {
       if (mounted) setState(() => saving = false);

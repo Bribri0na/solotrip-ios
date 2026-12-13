@@ -52,7 +52,7 @@ class ProfileCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start, 
                     children: [
                       Text(
-                        '${profile.name}  ${profile.age}',
+                        profile.name,
                         style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
                       ),
                       Text(profile.baseCity, style: const TextStyle(color: Colors.white70)),
