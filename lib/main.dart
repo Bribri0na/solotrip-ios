@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'theme/colors.dart';
-import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/profile_gate.dart';

@@ -28,7 +28,6 @@ class ProfileCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-         
           Expanded(
             child: Stack(
               children: [
@@ -46,6 +45,18 @@ class ProfileCard extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                if (profile.photoUrl != null)
+                  Positioned.fill(
+                    child: Image.network(
+                      profile.photoUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const SizedBox(),
+                    ),
+                  ),
+
+
+
 
                 Positioned(
                   left: 0,
@@ -66,7 +77,6 @@ class ProfileCard extends StatelessWidget {
                   ),
                 ),
 
-                
                 Positioned(
                   top: AppSpacing.lg, // 16 → lg
                   left: AppSpacing.lg,
@@ -77,7 +87,6 @@ class ProfileCard extends StatelessWidget {
                   ),
                 ),
 
-                
                 Positioned(
                   left: AppSpacing.xl, // 20 → xl
                   right: AppSpacing.xl,
@@ -85,24 +94,12 @@ class ProfileCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text.rich(
-                       
-                        TextSpan(
-                          children: [
-                            TextSpan(text: profile.name),
-                            TextSpan(
-                              text: '  ${profile.age}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        style: AppText.display.copyWith(
-                          color: Colors.white,
-                        ), // fontSize 30 → display
+                      Text(
+                        profile.name,
+                        style: AppText.display.copyWith(color: Colors.white),
                       ),
-                      if (profile.baseCity.isNotEmpty) 
+
+                      if (profile.baseCity.isNotEmpty)
                         Text(
                           profile.baseCity,
                           style: AppText.bodySmall.copyWith(
@@ -122,7 +119,6 @@ class ProfileCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (profile.tagline.isNotEmpty) ...[
-                 
                   Text(
                     profile.tagline,
                     style: AppText.body.copyWith(fontWeight: FontWeight.w700),
@@ -130,7 +126,6 @@ class ProfileCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                 ],
 
-               
                 Row(
                   children: [
                     const Icon(Icons.flight, size: 16, color: forest),
@@ -146,7 +141,6 @@ class ProfileCard extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-              
                 if (profile.trip.activities.isNotEmpty) ...[
                   Wrap(
                     spacing: AppSpacing.sm, // 6 → sm
@@ -167,7 +161,7 @@ class ProfileCard extends StatelessWidget {
                       _Chip(
                         icon: Icons.verified_user,
                         text: 'Vouched by ${profile.vouches} women',
-                        dark: true, 
+                        dark: true,
                       ),
                     _Chip(
                       icon: Icons.confirmation_number,
@@ -184,7 +178,6 @@ class ProfileCard extends StatelessWidget {
     );
   }
 }
-
 
 class _Chip extends StatelessWidget {
   final IconData? icon;

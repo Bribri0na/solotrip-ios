@@ -22,7 +22,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Gender? gender;
   DateTimeRange? dates;
-  bool isAdult = false;   // 是否勾选了"我已满 18 岁"
+  bool isAdult = false; // 是否勾选了"我已满 18 岁"
   bool saving = false;
   String? error;
 
@@ -54,9 +54,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> save() async {
     final formOk = formKey.currentState!.validate();
     if (!formOk || gender == null || dates == null || !isAdult) {
-      setState(() => error = !isAdult
-          ? 'You need to be 18 or older to use SoloMate.'
-          : 'Please fill in everything above.');
+      setState(
+        () => error = !isAdult
+            ? 'You need to be 18 or older to use SoloMate.'
+            : 'Please fill in everything above.',
+      );
       return;
     }
 
@@ -91,18 +93,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
-              const Text('🦕', style: TextStyle(fontSize: 48)),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Image.asset('assets/brand/logo.png', height: 56),
+              ),
+
               const SizedBox(height: AppSpacing.sm),
               const Text('Welcome to SoloMate', style: AppText.pageTitle),
               const SizedBox(height: AppSpacing.xs),
-              const Text('Tell us a little about you and your next trip.', style: AppText.bodySmall),
+              const Text(
+                'Tell us a little about you and your next trip.',
+                style: AppText.bodySmall,
+              ),
               const SizedBox(height: AppSpacing.xl),
 
               // 名字
               TextFormField(
                 controller: nameController,
                 decoration: const InputDecoration(labelText: 'Name'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please enter your name'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.xl),
 
@@ -125,8 +136,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
-              const Text('This keeps women-only spaces safe and cannot be changed later.',
-                  style: AppText.bodySmall),
+              const Text(
+                'This keeps women-only spaces safe and cannot be changed later.',
+                style: AppText.bodySmall,
+              ),
               const SizedBox(height: AppSpacing.xl),
 
               // 行程
@@ -135,19 +148,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               TextFormField(
                 controller: cityController,
                 decoration: const InputDecoration(labelText: 'City'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a city' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please enter a city'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(
                 controller: countryController,
                 decoration: const InputDecoration(labelText: 'Country'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter a country' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Please enter a country'
+                    : null,
               ),
               const SizedBox(height: AppSpacing.md),
               OutlinedButton.icon(
                 onPressed: pickDates,
                 icon: const Icon(Icons.calendar_today, size: 18),
-                label: Text(dates == null ? 'Pick your dates' : formatDateRange(dates!.start, dates!.end)),
+                label: Text(
+                  dates == null
+                      ? 'Pick your dates'
+                      : formatDateRange(dates!.start, dates!.end),
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
 
@@ -156,20 +177,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 value: isAdult,
                 onChanged: (v) => setState(() => isAdult = v ?? false),
                 contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,   // 勾选框在左边
-                title: const Text('I confirm that I am 18 or older', style: AppText.body),
+                controlAffinity: ListTileControlAffinity.leading, // 勾选框在左边
+                title: const Text(
+                  'I confirm that I am 18 or older',
+                  style: AppText.body,
+                ),
               ),
 
               if (error != null) ...[
                 const SizedBox(height: AppSpacing.sm),
-                Text(error!, style: AppText.bodySmall.copyWith(color: Colors.red)),
+                Text(
+                  error!,
+                  style: AppText.bodySmall.copyWith(color: Colors.red),
+                ),
               ],
               const SizedBox(height: AppSpacing.xl),
 
               FilledButton(
                 onPressed: saving ? null : save,
                 child: saving
-                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Text('Start exploring'),
               ),
             ],

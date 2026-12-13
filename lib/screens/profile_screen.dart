@@ -90,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Text(p.name, style: AppText.pageTitle),
                   if (p.baseCity.isNotEmpty) Text(p.baseCity, style: AppText.bodySmall),
-                  if (p.age != null) Text('${p.age} years old', style: AppText.bodySmall),
+                  
                 ],
               ),
             ),
@@ -102,7 +102,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ],
         const SizedBox(height: AppSpacing.xl),
 
-        // ② 我的行程
+       
         AppCard(
           title: 'MY TRIP',
           child: Column(
@@ -159,7 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
 
-        // ④ 退出
+  
         OutlinedButton.icon(
           onPressed: () => supabase.auth.signOut(),
           icon: const Icon(Icons.logout),

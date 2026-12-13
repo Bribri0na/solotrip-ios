@@ -32,6 +32,8 @@ class Profile {
   final String id;
   final String name;
   final int? age;
+  final String? photoUrl;
+
   final Gender gender;
   final ProfileVisibility visibleTo;
 
@@ -55,6 +57,7 @@ class Profile {
     required this.photos,
     required this.verifiedTrips,
     this.vouches,
+    this.photoUrl,
     this.userId,
   });
 
@@ -64,6 +67,8 @@ class Profile {
       userId: map['user_id'] as String?,
       name: map['name'] as String,
       age: map['age'] as int?,
+      photoUrl: map['photo_url'] as String?,
+
       gender: Gender.values.byName(
         map['gender'] as String,
       ), // 'woman' → Gender.woman

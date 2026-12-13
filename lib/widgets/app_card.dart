@@ -1,32 +1,37 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-
+import '../theme/colors.dart';
 
 class AppCard extends StatelessWidget {
   final Widget child;
-  final String? title;   
+  final String? title;
 
   const AppCard({super.key, required this.child, this.title});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),   // 卡片之间的间距
+      child: Material(                                         // 用 Material 当白色背景
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null) ...[
-            Text(title!, style: AppText.label.copyWith(color: const Color(0xFF3F6E2F))),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          child,
-        ],
+        clipBehavior: Clip.antiAlias,                          // 水波纹不会超出圆角
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null) ...[
+                  Text(title!, style: AppText.label.copyWith(color: forest)),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                child,
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

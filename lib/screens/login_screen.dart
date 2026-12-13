@@ -73,9 +73,11 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('🦕', textAlign: TextAlign.center, style: TextStyle(fontSize: 56)),
-              const SizedBox(height: AppSpacing.sm),
+
+                            Image.asset('assets/brand/logo.png', height: 96),
+              const SizedBox(height: AppSpacing.md),
               const Text('SoloMate', textAlign: TextAlign.center, style: AppText.pageTitle),
+
               const SizedBox(height: AppSpacing.xs),
               const Text('Find a buddy for a moment',
                   textAlign: TextAlign.center, style: AppText.bodySmall),
