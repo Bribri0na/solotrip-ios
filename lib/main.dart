@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'theme/colors.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'screens/profile_gate.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,10 +27,7 @@ class SoloMateApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: forest),
-        scaffoldBackgroundColor: cream,
-      ),
+      theme: buildAppTheme(),
 
       builder: (context, child) => ColoredBox(
         color: const Color(0xFFE8EDE0),

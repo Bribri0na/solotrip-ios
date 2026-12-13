@@ -150,4 +150,5 @@ This is a student project. A real release would also need:
 ## Author
 
 Brianna — UI designer learning frontend development at FutureGames.
-[GitHub link]
+## Development log
+See [docs/DEVLOG.md](docs/DEVLOG.md) for problems I hit and decisions I made.

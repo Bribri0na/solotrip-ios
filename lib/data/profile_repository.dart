@@ -40,10 +40,8 @@ class ProfileRepository {
   }
 
 
-
-  Future<void> createMyProfile({
+    Future<void> createMyProfile({
     required String name,
-    required int age,
     required Gender gender,
     required String tripCity,
     required String tripCountry,
@@ -56,15 +54,14 @@ class ProfileRepository {
     await supabase.from('profiles').insert({
       'user_id': myId,
       'name': name,
-      'age': age,
+      'is_adult': true,
       'gender': gender.name,
-     
       'visible_to': gender == Gender.woman ? 'women' : 'everyone',
       'trip_city': tripCity,
       'trip_country': tripCountry,
-      'trip_start': tripStart.toIso8601String().substring(0, 10),   
+      'trip_start': tripStart.toIso8601String().substring(0, 10),
       'trip_end': tripEnd.toIso8601String().substring(0, 10),
-      'photo_caption': '$tripCity, $tripCountry',                  
+      'photo_caption': '$tripCity, $tripCountry',
     });
   }
 }

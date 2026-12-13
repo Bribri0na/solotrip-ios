@@ -5,6 +5,7 @@ import '../models/incoming_shell.dart';
 import '../theme/colors.dart';
 import '../widgets/dino_avatar.dart';
 import 'buddy_profile_screen.dart';
+import '../widgets/app_card.dart'; 
 
 class BuddyScreen extends StatefulWidget {
   final VoidCallback? onChanged;
@@ -118,13 +119,9 @@ class _ShellTile extends StatelessWidget {
     final p = shell.from;
     final accepted = shell.status == 'accepted';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
+
+
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -151,6 +148,11 @@ class _ShellTile extends StatelessWidget {
               ],
             ),
           ),
+
+
+
+
+
           const SizedBox(height: 12),
 
           Text(

@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../data/message_repository.dart';
 import '../data/profile_repository.dart';
 import '../models/chat_message.dart';
 import '../models/incoming_shell.dart';
+import '../theme/app_theme.dart';
 import '../theme/colors.dart';
 import '../widgets/dino_avatar.dart';
 import 'buddy_profile_screen.dart';
 
 class ChatScreen extends StatefulWidget {
-  final IncomingShell shell;  
+  final IncomingShell shell;
   const ChatScreen({super.key, required this.shell});
 
   @override
@@ -17,15 +19,15 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final repo = MessageRepository();
-  final textController = TextEditingController();  
-  late final Stream<List<ChatMessage>> messages;    
-  String? myProfileId;                            
+  final textController = TextEditingController();
+  late final Stream<List<ChatMessage>> messages;
+  String? myProfileId;
   bool sending = false;
 
   @override
   void initState() {
     super.initState();
-    messages = repo.watch(widget.shell.id);   
+    messages = repo.watch(widget.shell.id);
     loadMe();
   }
 
@@ -37,20 +39,19 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   void dispose() {
-    textController.dispose(); 
+    textController.dispose();
     super.dispose();
   }
 
   Future<void> send() async {
-    final text = textController.text.trim();       
+    final text = textController.text.trim();
     if (text.isEmpty || myProfileId == null || sending) return;
 
     setState(() => sending = true);
-    textController.clear();                       
+    textController.clear();
     try {
       await repo.send(shellId: widget.shell.id, myProfileId: myProfileId!, body: text);
     } catch (e) {
-
       textController.text = text;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -67,7 +68,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final buddy = widget.shell.from;
 
     return Scaffold(
-    
       appBar: AppBar(
         titleSpacing: 0,
         title: GestureDetector(
@@ -75,72 +75,61 @@ class _ChatScreenState extends State<ChatScreen> {
             context,
             MaterialPageRoute(builder: (_) => BuddyProfileScreen(profile: buddy)),
           ),
-          child: Row(children: [
-            DinoAvatar(profile: buddy, size: 36),
-            const SizedBox(width: 10),
-            Text(buddy.name, style: const TextStyle(fontWeight: FontWeight.w800)),
-          ]),
+          child: Row(
+            children: [
+              DinoAvatar(profile: buddy, size: 36),
+              const SizedBox(width: AppSpacing.md),
+              Text(buddy.name, style: AppText.title),
+            ],
+          ),
         ),
       ),
-
       body: Column(
         children: [
-     
           Expanded(
             child: StreamBuilder<List<ChatMessage>>(
               stream: messages,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
+                  return Center(child: Text('Error: ${snapshot.error}', style: AppText.body));
                 }
-                final list = snapshot.data ?? [];  
+                final list = snapshot.data ?? [];
 
                 return ListView(
-                  reverse: true,  
-                  padding: const EdgeInsets.all(16),
+                  reverse: true,
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   children: [
-
                     ...list.reversed.map((m) => _Bubble(
                           text: m.body,
                           isMe: m.senderProfileId == myProfileId,
                         )),
-                  
                     _Bubble(text: '🐚 ${widget.shell.message}', isMe: false, isShell: true),
                   ],
                 );
               },
             ),
           ),
-
-
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
               child: Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: textController,
-                      maxLength: 500,                     
+                      maxLength: 500,
                       minLines: 1,
-                      maxLines: 4,                     
+                      maxLines: 4,
                       textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => send(),       
-                      decoration: InputDecoration(
+                      onSubmitted: (_) => send(),
+                      decoration: const InputDecoration(
                         hintText: 'Type a message...',
-                        counterText: '',                  
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide.none,
-                        ),
+                        counterText: '',
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   IconButton.filled(
                     onPressed: sending ? null : send,
                     icon: const Icon(Icons.send),
@@ -155,28 +144,27 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 }
 
-
 class _Bubble extends StatelessWidget {
   final String text;
-  final bool isMe;      
-  final bool isShell;   
+  final bool isMe;
+  final bool isShell;
   const _Bubble({required this.text, required this.isMe, this.isShell = false});
 
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,  
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        constraints: const BoxConstraints(maxWidth: 280),             
+        margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+        constraints: const BoxConstraints(maxWidth: 280),
         decoration: BoxDecoration(
           color: isShell ? mist : (isMe ? forest : Colors.white),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Text(
           text,
-          style: TextStyle(
+          style: AppText.body.copyWith(
             color: isMe ? Colors.white : ink,
             fontStyle: isShell ? FontStyle.italic : FontStyle.normal,
           ),
