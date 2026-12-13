@@ -38,4 +38,33 @@ class ProfileRepository {
         .update({'visible_to': value.name})
         .eq('user_id', myId);
   }
+
+
+
+  Future<void> createMyProfile({
+    required String name,
+    required int age,
+    required Gender gender,
+    required String tripCity,
+    required String tripCountry,
+    required DateTime tripStart,
+    required DateTime tripEnd,
+  }) async {
+    final myId = supabase.auth.currentUser?.id;
+    if (myId == null) return;
+
+    await supabase.from('profiles').insert({
+      'user_id': myId,
+      'name': name,
+      'age': age,
+      'gender': gender.name,
+     
+      'visible_to': gender == Gender.woman ? 'women' : 'everyone',
+      'trip_city': tripCity,
+      'trip_country': tripCountry,
+      'trip_start': tripStart.toIso8601String().substring(0, 10),   
+      'trip_end': tripEnd.toIso8601String().substring(0, 10),
+      'photo_caption': '$tripCity, $tripCountry',                  
+    });
+  }
 }
