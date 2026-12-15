@@ -12,23 +12,27 @@ class ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photo = profile.photos.first;
+    final photos = profile.photoUrls;
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.lg), // 28 → lg
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         boxShadow: [
           BoxShadow(
-            color: ink.withValues(alpha: 0.15), // withOpacity → withValues
+            color: ink.withValues(alpha: 0.15),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Column(
+
+      child: ListView(
+        padding: EdgeInsets.zero,
         children: [
-          Expanded(
+          AspectRatio(
+            aspectRatio: 4 / 5,
             child: Stack(
               children: [
                 Positioned.fill(
@@ -46,39 +50,33 @@ class ProfileCard extends StatelessWidget {
                   ),
                 ),
 
-                if (profile.photoUrl != null)
+                if (photos.isNotEmpty)
                   Positioned.fill(
                     child: Image.network(
-                      profile.photoUrl!,
+                      photos.first,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const SizedBox(),
                     ),
                   ),
 
-
-
-
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: 120,
+                Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
                         colors: [
-                          ink.withValues(alpha: 0.6),
                           Colors.transparent,
+                          ink.withValues(alpha: 0.6),
                         ],
+                        stops: const [0.5, 1.0],
                       ),
                     ),
                   ),
                 ),
 
                 Positioned(
-                  top: AppSpacing.lg, // 16 → lg
+                  top: AppSpacing.lg,
                   left: AppSpacing.lg,
                   child: _Chip(
                     icon: Icons.location_on,
@@ -88,17 +86,43 @@ class ProfileCard extends StatelessWidget {
                 ),
 
                 Positioned(
-                  left: AppSpacing.xl, // 20 → xl
+                  left: AppSpacing.xl,
                   right: AppSpacing.xl,
                   bottom: AppSpacing.xl,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        profile.name,
-                        style: AppText.display.copyWith(color: Colors.white),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              profile.name,
+                              style: AppText.display.copyWith(
+                                color: Colors.white,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Semantics(
+                            label: switch (profile.gender) {
+                              Gender.woman => 'Woman',
+                              Gender.man => 'Man',
+                              Gender.nonbinary => 'Non-binary',
+                            },
+                            child: ExcludeSemantics(
+                              child: _Chip(
+                                text: switch (profile.gender) {
+                                  Gender.woman => '♀',
+                                  Gender.man => '♂',
+                                  Gender.nonbinary => 'NB',
+                                },
+                                dark: true,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-
                       if (profile.baseCity.isNotEmpty)
                         Text(
                           profile.baseCity,
@@ -114,7 +138,7 @@ class ProfileCard extends StatelessWidget {
           ),
 
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg), // 16 → lg
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -125,11 +149,10 @@ class ProfileCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
-
                 Row(
                   children: [
                     const Icon(Icons.flight, size: 16, color: forest),
-                    const SizedBox(width: AppSpacing.sm), // 8 → sm
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         '${profile.trip.city} · ${formatDateRange(profile.trip.startDate, profile.trip.endDate)}',
@@ -140,19 +163,16 @@ class ProfileCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-
                 if (profile.trip.activities.isNotEmpty) ...[
                   Wrap(
-                    spacing: AppSpacing.sm, // 6 → sm
+                    spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
                     children: profile.trip.activities
-                        .take(3)
                         .map((a) => _Chip(text: a))
                         .toList(),
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
-
                 Wrap(
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
@@ -173,6 +193,27 @@ class ProfileCard extends StatelessWidget {
               ],
             ),
           ),
+
+          for (final url in photos.skip(1))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: AspectRatio(
+                  aspectRatio: 4 / 5,
+                  child: Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(color: mist),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -205,7 +246,7 @@ class _Chip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppRadius.pill), // 999 → pill
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: outlined ? Border.all(color: forest, width: 1.2) : null,
       ),
       child: Row(
@@ -215,10 +256,7 @@ class _Chip extends StatelessWidget {
             Icon(icon, size: 13, color: foreground),
             const SizedBox(width: AppSpacing.xs),
           ],
-          Text(
-            text,
-            style: AppText.label.copyWith(color: foreground),
-          ), // 12 / w600 → label
+          Text(text, style: AppText.label.copyWith(color: foreground)),
         ],
       ),
     );

@@ -30,23 +30,25 @@ class Trip {
 
 class Profile {
   final String id;
+  final String? userId;
   final String name;
   final int? age;
-  final String? photoUrl;
-
   final Gender gender;
   final ProfileVisibility visibleTo;
-
   final String baseCity;
   final String tagline;
   final Trip trip;
+
   final List<Photo> photos;
+  final String? photoUrl;
+  final List<String> photoUrls;
   final int verifiedTrips;
   final int? vouches;
-  final String? userId;
+  final bool onlySeeWomen;
 
   const Profile({
     required this.id,
+    this.userId,
     required this.name,
     required this.age,
     required this.gender,
@@ -55,10 +57,11 @@ class Profile {
     required this.tagline,
     required this.trip,
     required this.photos,
+    this.photoUrl,
+    this.photoUrls = const [],
     required this.verifiedTrips,
     this.vouches,
-    this.photoUrl,
-    this.userId,
+    this.onlySeeWomen = false,
   });
 
   factory Profile.fromMap(Map<String, dynamic> map) {
@@ -67,20 +70,14 @@ class Profile {
       userId: map['user_id'] as String?,
       name: map['name'] as String,
       age: map['age'] as int?,
-      photoUrl: map['photo_url'] as String?,
-
-      gender: Gender.values.byName(
-        map['gender'] as String,
-      ), // 'woman' → Gender.woman
+      gender: Gender.values.byName(map['gender'] as String),
       visibleTo: ProfileVisibility.values.byName(map['visible_to'] as String),
       baseCity: map['base_city'] as String,
       tagline: map['tagline'] as String,
       trip: Trip(
         city: map['trip_city'] as String,
         country: map['trip_country'] as String,
-        startDate: DateTime.parse(
-          map['trip_start'] as String,
-        ), // '2026-11-12' → DateTime
+        startDate: DateTime.parse(map['trip_start'] as String),
         endDate: DateTime.parse(map['trip_end'] as String),
         activities: List<String>.from(map['activities'] as List),
       ),
@@ -88,13 +85,14 @@ class Profile {
         Photo(
           id: '${map['id']}-1',
           caption: map['photo_caption'] as String,
-          color: Color(
-            int.parse('FF${map['photo_color']}', radix: 16),
-          ), // 'F4B183' → Color(0xFFF4B183)
+          color: Color(int.parse('FF${map['photo_color']}', radix: 16)),
         ),
       ],
+      photoUrl: map['photo_url'] as String?,
+      photoUrls: List<String>.from((map['photo_urls'] as List?) ?? []),
       verifiedTrips: map['verified_trips'] as int,
       vouches: map['vouches'] as int?,
+      onlySeeWomen: (map['only_see_women'] as bool?) ?? false,
     );
   }
 }

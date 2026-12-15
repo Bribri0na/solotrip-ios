@@ -30,10 +30,17 @@ void main() {
       expect(canSee(sam, aiko), isFalse);
     });
 
-    test('a women-only user only sees women', () {
-      expect(canSee(aiko, mateo), isFalse);
-      expect(canSee(aiko, sam), isFalse);
-      expect(canSee(aiko, priya), isTrue);
+        test('a women-only woman can still see men if she chooses to', () {
+      // Aiko：别人只有女性能看到她，但她自己想看所有人
+      expect(canSee(aiko, mateo), isTrue);
+      expect(canSee(aiko, sam), isTrue);
+    });
+
+    test('a woman who only wants to see women does not see men', () {
+      // Priya：她选择了只看女性
+      expect(canSee(priya, mateo), isFalse);
+      expect(canSee(priya, sam), isFalse);
+      expect(canSee(priya, lena), isTrue);
     });
 
     test('a man can see an everyone profile', () {

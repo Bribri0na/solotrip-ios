@@ -28,15 +28,29 @@ class DinoAvatar extends StatelessWidget {
     final emoji = _dinoEmojis[_seed % _dinoEmojis.length];
     final color = _dinoColors[(_seed ~/ 7) % _dinoColors.length];
 
+    final dino = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      alignment: Alignment.center,
+      child: Text(emoji, style: TextStyle(fontSize: size * 0.55)),
+    );
+
+    final url = profile.photoUrl;
+
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),   
-        alignment: Alignment.center,
-        child: Text(emoji, style: TextStyle(fontSize: size * 0.55)),       
-      ),
+      child: url == null
+          ? dino
+          : ClipOval(                                    
+              child: Image.network(
+                url,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,                      
+                errorBuilder: (_, __, ___) => dino,     
+              ),
+            ),
     );
   }
-}
+ }

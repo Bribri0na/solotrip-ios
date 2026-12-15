@@ -117,11 +117,11 @@ class _SwipeDeckState extends State<SwipeDeck> {
       children: [
         Expanded(
           child: GestureDetector(
-            onPanStart: (_) => setState(() => isDragging = true),
-            onPanUpdate: (details) {
+            onHorizontalDragStart: (_) => setState(() => isDragging = true),
+            onHorizontalDragUpdate: (details) {
               setState(() => dragX += details.delta.dx);
             },
-            onPanEnd: (_) => release(),
+            onHorizontalDragEnd: (_) => release(),
             child: AnimatedContainer(
               duration: isDragging
                   ? Duration.zero
@@ -135,7 +135,7 @@ class _SwipeDeckState extends State<SwipeDeck> {
 
               child: Stack(
                 children: [
-                  ProfileCard(profile: current),
+                  ProfileCard(key: ValueKey(current.id), profile: current),
 
                   Positioned(
                     top: 56,

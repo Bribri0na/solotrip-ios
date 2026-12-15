@@ -5,6 +5,7 @@ import 'home_screen.dart';
 import 'onboarding_screen.dart';
 
 
+
 class ProfileGate extends StatefulWidget {
   const ProfileGate({super.key});
 
@@ -21,9 +22,10 @@ class _ProfileGateState extends State<ProfileGate> {
     myProfile = ProfileRepository().fetchMyProfile();
   }
 
-
   void recheck() {
-    setState(() => myProfile = ProfileRepository().fetchMyProfile());
+    setState(() {
+      myProfile = ProfileRepository().fetchMyProfile();
+      });
   }
 
   @override

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../models/profile.dart';
 
 final List<Profile> fakeProfiles = [
-
   Profile(
     id: 'aiko',
     name: 'Aiko',
@@ -20,11 +20,14 @@ final List<Profile> fakeProfiles = [
     ),
     photos: [
       Photo(id: 'aiko-1', caption: 'Kyoto, Japan', color: Color(0xFFF4B183)),
-      Photo(id: 'aiko-2', caption: 'Seoul, South Korea', color: Color(0xFF8FA3D9)),
+      Photo(
+        id: 'aiko-2',
+        caption: 'Seoul, South Korea',
+        color: Color(0xFF8FA3D9),
+      ),
     ],
     verifiedTrips: 6,
   ),
-
 
   Profile(
     id: 'mateo',
@@ -42,8 +45,16 @@ final List<Profile> fakeProfiles = [
       activities: ['Hiking', 'Kayaking', 'Split Car Rental'],
     ),
     photos: [
-      Photo(id: 'mateo-1', caption: 'Patagonia, Chile', color: Color(0xFF9CC3DE)),
-      Photo(id: 'mateo-2', caption: 'Cartagena, Colombia', color: Color(0xFFF2C078)),
+      Photo(
+        id: 'mateo-1',
+        caption: 'Patagonia, Chile',
+        color: Color(0xFF9CC3DE),
+      ),
+      Photo(
+        id: 'mateo-2',
+        caption: 'Cartagena, Colombia',
+        color: Color(0xFFF2C078),
+      ),
     ],
     verifiedTrips: 5,
     vouches: 7,
@@ -66,11 +77,14 @@ final List<Profile> fakeProfiles = [
       activities: ['Museum Visit', 'Wine Tasting', 'Live Music'],
     ),
     photos: [
-      Photo(id: 'lena-1', caption: 'Tbilisi, Georgia', color: Color(0xFFC9A7D9)),
+      Photo(
+        id: 'lena-1',
+        caption: 'Tbilisi, Georgia',
+        color: Color(0xFFC9A7D9),
+      ),
     ],
     verifiedTrips: 4,
   ),
-
 
   Profile(
     id: 'jonas',
@@ -88,7 +102,11 @@ final List<Profile> fakeProfiles = [
       activities: ['Surfing', 'City Walk', 'Kayaking'],
     ),
     photos: [
-      Photo(id: 'jonas-1', caption: 'Lisbon, Portugal', color: Color(0xFFE8C07D)),
+      Photo(
+        id: 'jonas-1',
+        caption: 'Lisbon, Portugal',
+        color: Color(0xFFE8C07D),
+      ),
     ],
     verifiedTrips: 1,
   ),
@@ -110,11 +128,14 @@ final List<Profile> fakeProfiles = [
       activities: ['Street Food', 'Motorbike Tour', 'Photography Buddy'],
     ),
     photos: [
-      Photo(id: 'sam-1', caption: 'Ha Long Bay, Vietnam', color: Color(0xFF8CC7B5)),
+      Photo(
+        id: 'sam-1',
+        caption: 'Ha Long Bay, Vietnam',
+        color: Color(0xFF8CC7B5),
+      ),
     ],
     verifiedTrips: 3,
   ),
-
 
   Profile(
     id: 'priya',
@@ -132,8 +153,13 @@ final List<Profile> fakeProfiles = [
       activities: ['Market Tour', 'Hammam', 'Desert Trip'],
     ),
     photos: [
-      Photo(id: 'priya-1', caption: 'Marrakech, Morocco', color: Color(0xFFE0A07A)),
+      Photo(
+        id: 'priya-1',
+        caption: 'Marrakech, Morocco',
+        color: Color(0xFFE0A07A),
+      ),
     ],
     verifiedTrips: 7,
+    onlySeeWomen: true,
   ),
 ];

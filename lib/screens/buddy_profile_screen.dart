@@ -23,8 +23,10 @@ class BuddyProfileScreen extends StatelessWidget {
           Center(child: DinoAvatar(profile: p, size: 96)),
           const SizedBox(height: AppSpacing.md),
           Center(child: Text(p.name, style: AppText.pageTitle)),
-          if (p.baseCity.isNotEmpty) Center(child: Text(p.baseCity, style: AppText.bodySmall)),
-          if (p.age != null) Center(child: Text('${p.age} years old', style: AppText.bodySmall)),
+          if (p.baseCity.isNotEmpty)
+            Center(child: Text(p.baseCity, style: AppText.bodySmall)),
+          if (p.age != null)
+            Center(child: Text('${p.age} years old', style: AppText.bodySmall)),
           const SizedBox(height: AppSpacing.sm),
           Center(
             child: Text(
@@ -32,6 +34,27 @@ class BuddyProfileScreen extends StatelessWidget {
               style: AppText.label.copyWith(color: forest),
             ),
           ),
+
+          if (p.photoUrls.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xl),
+            SizedBox(
+              height: 200,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal, // 横着滚动
+                itemCount: p.photoUrls.length,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(width: AppSpacing.sm),
+                itemBuilder: (_, i) => ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  child: Image.network(
+                    p.photoUrls[i],
+                    width: 150,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (p.tagline.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xl),
             Text(p.tagline, textAlign: TextAlign.center, style: AppText.body),
@@ -47,11 +70,19 @@ class BuddyProfileScreen extends StatelessWidget {
                   children: [
                     const Icon(Icons.flight, size: 18, color: forest),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text('${p.trip.city}, ${p.trip.country}', style: AppText.title)),
+                    Expanded(
+                      child: Text(
+                        '${p.trip.city}, ${p.trip.country}',
+                        style: AppText.title,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(formatDateRange(p.trip.startDate, p.trip.endDate), style: AppText.bodySmall),
+                Text(
+                  formatDateRange(p.trip.startDate, p.trip.endDate),
+                  style: AppText.bodySmall,
+                ),
               ],
             ),
           ),
@@ -62,7 +93,9 @@ class BuddyProfileScreen extends StatelessWidget {
               child: Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
-                children: p.trip.activities.map((a) => Chip(label: Text(a))).toList(),
+                children: p.trip.activities
+                    .map((a) => Chip(label: Text(a)))
+                    .toList(),
               ),
             ),
 
@@ -71,10 +104,16 @@ class BuddyProfileScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('🎫  ${p.verifiedTrips} verified trips', style: AppText.body),
+                Text(
+                  '🎫  ${p.verifiedTrips} verified trips',
+                  style: AppText.body,
+                ),
                 if (p.gender == Gender.man && p.vouches != null) ...[
                   const SizedBox(height: AppSpacing.xs),
-                  Text('🛡️  Vouched by ${p.vouches} women', style: AppText.body),
+                  Text(
+                    '🛡️  Vouched by ${p.vouches} women',
+                    style: AppText.body,
+                  ),
                 ],
               ],
             ),
