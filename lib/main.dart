@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'screens/login_screen.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'screens/profile_gate.dart';
 import 'theme/app_theme.dart';
 
@@ -13,13 +15,13 @@ Future<void> main() async {
     publishableKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
   );
 
-  runApp(const SoloMateApp());
+  runApp(const HippocampApp());
 }
 
 final supabase = Supabase.instance.client;
 
-class SoloMateApp extends StatelessWidget {
-  const SoloMateApp({super.key});
+class HippocampApp extends StatelessWidget {
+  const HippocampApp({super.key});
 
   @override
   Widget build(BuildContext context) {

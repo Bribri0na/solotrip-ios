@@ -1,6 +1,6 @@
 {
-    "name": "solomate_app",
-    "short_name": "solomate_app",
+    "name": "Hippocamp",
+    "short_name": "Hippocamp",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

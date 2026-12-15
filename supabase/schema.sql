@@ -1,142 +1,89 @@
--- =========================================================
--- SoloMate database schema
--- Run this in Supabase SQL Editor to create a new database.
--- =========================================================
-
--- ---------- 1. Profiles ----------
-create table public.profiles (
-  id             uuid primary key default gen_random_uuid(),
-  user_id        uuid unique references auth.users(id) on delete cascade,
-  name           text not null,
-  age            int  check (age >= 18),
-  gender         text not null check (gender in ('woman', 'man', 'nonbinary')),
-  visible_to     text not null default 'everyone' check (visible_to in ('women', 'everyone')),
-  base_city      text not null default '',
-  tagline        text not null default '',
-  trip_city      text not null,
-  trip_country   text not null,
-  trip_start     date not null,
-  trip_end       date not null,
-  activities     text[] not null default '{}',
-  photo_caption  text not null default '',
-  photo_color    text not null default 'A3BD8E',
-  verified_trips int  not null default 0,
-  vouches        int
-);
-
-alter table public.profiles enable row level security;
-
--- Helper: the logged-in user's own profile (security definer avoids RLS recursion)
-create or replace function public.my_profile()
-returns public.profiles
-language sql security definer stable set search_path = public
-as $$
-  select * from public.profiles where user_id = auth.uid();
-$$;
-
--- Visibility rules (same logic as lib/logic/visibility.dart)
-create policy "Users see profiles allowed by visibility rules"
-on public.profiles for select to authenticated
-using (
-  user_id = auth.uid()
-  or (
-    (visible_to = 'everyone' or (select gender from public.my_profile()) = 'woman')
-    and ((select visible_to from public.my_profile()) = 'everyone' or gender = 'woman')
-  )
-);
-
-create policy "Users insert own profile"
-on public.profiles for insert to authenticated
-with check (user_id = auth.uid());
-
-create policy "Users update own profile"
-on public.profiles for update to authenticated
-using (user_id = auth.uid());
-
--- Gender cannot be changed after onboarding
-create or replace function public.prevent_gender_change()
-returns trigger language plpgsql
-as $$
-begin
-  if new.gender <> old.gender then
-    raise exception 'Gender cannot be changed. Please contact support.';
-  end if;
-  return new;
-end;
-$$;
-
-create trigger lock_gender
-before update on public.profiles
-for each row execute function public.prevent_gender_change();
-
--- ---------- 2. Shells ----------
-create table public.shells (
-  id           uuid primary key default gen_random_uuid(),
-  from_profile uuid not null references public.profiles(id) on delete cascade,
-  to_profile   uuid not null references public.profiles(id) on delete cascade,
-  message      text not null,
-  status       text not null default 'pending' check (status in ('pending', 'accepted', 'declined')),
-  created_at   timestamptz not null default now()
-);
-
-alter table public.shells enable row level security;
-
-create policy "See my own shells"
-on public.shells for select to authenticated
-using (
-  from_profile = (select id from public.my_profile())
-  or to_profile = (select id from public.my_profile())
-);
-
--- Can only send as yourself, and only to someone you are allowed to see
-create policy "Send shells as myself"
-on public.shells for insert to authenticated
-with check (
-  from_profile = (select id from public.my_profile())
-  and exists (select 1 from public.profiles p where p.id = to_profile)
-);
-
-create policy "Recipient responds"
-on public.shells for update to authenticated
-using (to_profile = (select id from public.my_profile()));
-
--- ---------- 3. Messages (chat) ----------
-create table public.messages (
-  id             uuid primary key default gen_random_uuid(),
-  shell_id       uuid not null references public.shells(id) on delete cascade,
-  sender_profile uuid not null references public.profiles(id) on delete cascade,
-  body           text not null check (char_length(body) between 1 and 500),
-  created_at     timestamptz not null default now()
-);
-
-alter table public.messages enable row level security;
-
--- Chat is only allowed between the two members of an accepted shell
-create or replace function public.can_chat(p_shell_id uuid)
-returns boolean
-language sql security definer stable set search_path = public
-as $$
-  select exists (
-    select 1 from public.shells s
-    where s.id = p_shell_id
-      and s.status = 'accepted'
-      and (select id from public.my_profile()) in (s.from_profile, s.to_profile)
-  );
-$$;
-
-create policy "Members read messages"
-on public.messages for select to authenticated
-using (public.can_chat(shell_id));
-
-create policy "Members send messages"
-on public.messages for insert to authenticated
-with check (
-  public.can_chat(shell_id)
-  and sender_profile = (select id from public.my_profile())
-);
-
--- Push new messages to the app in real time
-alter publication supabase_realtime add table public.messages;
+-- Demo data for testing. Don't run this on the real app.
+-- These travellers are fake: they have no login.
+-- First upload demo1.jpeg to demo19.jpeg into photos/demo,
+-- and replace YOUR-PROJECT-ID near the bottom.
+-- Photos: Unsplash.
 
 
-//不需要再次运行,只是备份口令
+insert into public.profiles
+  (name, gender, visible_to, only_see_women, is_adult, base_city, tagline,
+   trip_city, trip_country, trip_start, trip_end, activities,
+   photo_caption, photo_color, verified_trips, vouches, photo_urls)
+values
+  ('Aiko', 'woman', 'women', false, true, 'Osaka', 'Slow mornings, fast trains, and one more ramen shop.',
+   'Seoul', 'South Korea', '2026-11-12', '2026-11-20', array['Cafe Hopping','Local Food Tasting','City Walk'],
+   'Kyoto, Japan', 'F4B183', 6, null, array['demo1.jpeg','demo2.jpeg','demo3.jpeg','demo4.jpeg']),
+
+  ('Mateo', 'man', 'everyone', false, true, 'Buenos Aires', 'Will trade asado tips for your favourite hiking trail.',
+   'Torres del Paine', 'Chile', '2026-12-03', '2026-12-10', array['Hiking','Kayaking','Split Car Rental'],
+   'Patagonia, Chile', '9CC3DE', 5, 7, array['demo5.jpeg','demo6.jpeg','demo7.jpeg']),
+
+  ('Lena', 'woman', 'everyone', false, true, 'Berlin', 'Museum by day, techno by night, croissant always.',
+   'Tbilisi', 'Georgia', '2026-10-18', '2026-10-25', array['Museum Visit','Wine Tasting','Live Music'],
+   'Tbilisi, Georgia', 'C9A7D9', 4, null, array['demo8.jpeg','demo9.jpeg','demo10.jpeg']),
+
+  ('Jonas', 'man', 'everyone', false, true, 'Stockholm', 'First solo trip, looking for someone to split a kayak with.',
+   'Lisbon', 'Portugal', '2027-01-08', '2027-01-15', array['Surfing','City Walk','Kayaking'],
+   'Lisbon, Portugal', 'E8C07D', 1, null, array['demo11.jpeg','demo12.jpeg','demo13.jpeg']),
+
+  ('Sam', 'nonbinary', 'everyone', false, true, 'Amsterdam', 'Will plan the route if you bring the snacks.',
+   'Hanoi', 'Vietnam', '2027-02-02', '2027-02-12', array['Street Food','Motorbike Tour','Photography Buddy'],
+   'Ha Long Bay, Vietnam', '8CC7B5', 3, null, array['demo14.jpeg','demo15.jpeg','demo16.jpeg']),
+
+  ('Priya', 'woman', 'women', true, true, 'London', 'Sunrise hikes and long breakfasts, in that order.',
+   'Marrakech', 'Morocco', '2027-03-05', '2027-03-12', array['Market Tour','Hammam','Desert Trip'],
+   'Marrakech, Morocco', 'E0A07A', 7, null, array['demo17.jpeg','demo18.jpeg','demo19.jpeg']),
+
+  ('Maja', 'woman', 'women', false, true, 'Stockholm', 'Fika first, then we can talk about mountains.',
+   'Bergen', 'Norway', '2027-01-20', '2027-01-26', array['Hiking','Cafe Hopping','Photography Buddy'],
+   'Bergen, Norway', 'A7C4D9', 3, null, array['demo2.jpeg','demo8.jpeg']),
+
+  ('Chloé', 'woman', 'everyone', false, true, 'Paris', 'Looking for someone to get lost in a market with.',
+   'Mexico City', 'Mexico', '2027-02-10', '2027-02-18', array['Market Tour','Street Food','Museum Visit'],
+   'Mexico City, Mexico', 'F2B8A0', 2, null, array['demo5.jpeg','demo12.jpeg']),
+
+  ('Hana', 'woman', 'everyone', false, true, 'Seoul', 'Night markets, karaoke, zero plans.',
+   'Bangkok', 'Thailand', '2027-01-05', '2027-01-12', array['Street Food','Live Music','City Walk'],
+   'Bangkok, Thailand', 'F7D27A', 4, null, array['demo14.jpeg','demo3.jpeg']),
+
+  ('Sofia', 'woman', 'women', false, true, 'Madrid', 'Sunsets, tapas and a good book on the beach.',
+   'Bali', 'Indonesia', '2027-03-01', '2027-03-14', array['Surfing','Yoga','Beach Day'],
+   'Bali, Indonesia', 'E6B89C', 5, null, array['demo16.jpeg','demo9.jpeg']),
+
+  ('Noah', 'man', 'everyone', false, true, 'Copenhagen', 'Happy to share a rental car and the playlist.',
+   'Reykjavik', 'Iceland', '2027-02-14', '2027-02-21', array['Split Car Rental','Hiking','Hot Springs'],
+   'Reykjavik, Iceland', '9FB8C8', 2, 4, array['demo6.jpeg','demo11.jpeg']),
+
+  ('Leila', 'woman', 'everyone', false, true, 'Istanbul', 'Will find the best coffee in any city.',
+   'Lisbon', 'Portugal', '2027-01-08', '2027-01-15', array['Cafe Hopping','City Walk','Vintage Markets'],
+   'Lisbon, Portugal', 'D9A7B8', 3, null, array['demo13.jpeg','demo1.jpeg']),
+
+  ('Kai', 'nonbinary', 'everyone', false, true, 'Sydney', 'Always down for a dive or a long hike.',
+   'Queenstown', 'New Zealand', '2027-03-10', '2027-03-20', array['Hiking','Kayaking','Diving'],
+   'Queenstown, New Zealand', '8CC7B5', 6, null, array['demo7.jpeg','demo15.jpeg']),
+
+  ('Emma', 'woman', 'women', false, true, 'Oslo', 'First time in Asia, looking for a calm travel buddy.',
+   'Kyoto', 'Japan', '2027-04-02', '2027-04-10', array['Temple Visit','Cafe Hopping','City Walk'],
+   'Kyoto, Japan', 'F4B183', 1, null, array['demo4.jpeg','demo17.jpeg']);
+
+-- Turn the photo file names into full public URLs
+update public.profiles
+set photo_urls = array(
+  select 'https://YOUR-PROJECT-ID.supabase.co/storage/v1/object/public/photos/demo/' || f
+  from unnest(photo_urls) as f
+)
+where user_id is null;
+
+-- Demo shells: after you sign up and create your profile,
+-- replace 'YOUR NAME' with your profile name and run this part
+-- to receive a few shells in the Buddy tab.
+insert into public.shells (from_profile, to_profile, message)
+select sender.id, me.id, v.msg
+from public.profiles me,
+     (values
+        ('Lena',  'Your trip looks great. Want to plan something together?'),
+        ('Aiko',  'I''d love to try a city walk with you.'),
+        ('Mateo', 'Your trip caught my eye. Tell me more?')
+     ) as v(sender_name, msg)
+join public.profiles sender on sender.name = v.sender_name
+where me.name = 'YOUR NAME';

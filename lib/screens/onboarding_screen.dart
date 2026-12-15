@@ -56,7 +56,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!formOk || gender == null || dates == null || !isAdult) {
       setState(
         () => error = !isAdult
-            ? 'You need to be 18 or older to use SoloMate.'
+            ? 'You need to be 18 or older to use Hippocamp.'
             : 'Please fill in everything above.',
       );
       return;
@@ -99,7 +99,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
 
               const SizedBox(height: AppSpacing.sm),
-              const Text('Welcome to SoloMate', style: AppText.pageTitle),
+              const Text('Welcome to Hippocamp', style: AppText.pageTitle),
               const SizedBox(height: AppSpacing.xs),
               const Text(
                 'Tell us a little about you and your next trip.',

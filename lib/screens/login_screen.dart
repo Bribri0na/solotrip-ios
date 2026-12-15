@@ -36,7 +36,10 @@ class _LoginScreenState extends State<LoginScreen> {
       if (isSignUp) {
         await supabase.auth.signUp(email: email, password: password);
       } else {
-        await supabase.auth.signInWithPassword(email: email, password: password);
+        await supabase.auth.signInWithPassword(
+          email: email,
+          password: password,
+        );
       }
     } on AuthException catch (e) {
       setState(() => error = e.message);
@@ -53,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await supabase.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: kIsWeb ? null : 'solomate://login-callback',
+        redirectTo: kIsWeb ? null : 'hippocamp://login-callback',
         authScreenLaunchMode: LaunchMode.externalApplication,
       );
     } on AuthException catch (e) {
@@ -73,19 +76,29 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-
-                            Image.asset('assets/brand/logo.png', height: 96),
+              Image.asset('assets/brand/logo.png', height: 96),
               const SizedBox(height: AppSpacing.md),
-              const Text('SoloMate', textAlign: TextAlign.center, style: AppText.pageTitle),
+              const Text(
+                'Hippocamp',
+                textAlign: TextAlign.center,
+                style: AppText.pageTitle,
+              ),
 
               const SizedBox(height: AppSpacing.xs),
-              const Text('Find a buddy for a moment',
-                  textAlign: TextAlign.center, style: AppText.bodySmall),
+              const Text(
+                'Find a buddy for a moment',
+                textAlign: TextAlign.center,
+                style: AppText.bodySmall,
+              ),
               const SizedBox(height: AppSpacing.xxl),
 
               OutlinedButton.icon(
                 onPressed: loading ? null : signInWithGoogle,
-                icon: Image.asset('assets/icons/google_g.png', width: 20, height: 20),
+                icon: Image.asset(
+                  'assets/icons/google_g.png',
+                  width: 20,
+                  height: 20,
+                ),
                 label: const Text('Continue with Google'),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -115,7 +128,10 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               if (error != null) ...[
                 const SizedBox(height: AppSpacing.md),
-                Text(error!, style: AppText.bodySmall.copyWith(color: Colors.red)),
+                Text(
+                  error!,
+                  style: AppText.bodySmall.copyWith(color: Colors.red),
+                ),
               ],
               const SizedBox(height: AppSpacing.xl),
 
