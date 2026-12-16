@@ -1,6 +1,6 @@
-# SoloMate — Development log
+# Hippocamp — Development log
 
-These are the problems I ran into while building SoloMate, and how I got past them.
+These are the problems I ran into while building Hippocamp, and how I got past them.
 
 ---
 
@@ -119,6 +119,46 @@ These are the problems I ran into while building SoloMate, and how I got past th
 - Plan the database tables before building the screens.
 - Test on a real phone in release mode from day one.
 - Commit after every small feature.
+
+## Photos
+
+- **My demo photos didn't show up.**
+  I pasted the project link with an extra line break in it, so every photo link was broken.
+  I fixed the links with one SQL update.
+
+- **A new photo kept showing the old one.**
+  The file name stayed the same, so the app used the cached image.
+  I add a timestamp to the link (`?v=...`) every time.
+
+- **Swiping left and right fought with scrolling up and down.**
+  The swipe deck listened to every direction. I changed it to horizontal only,
+  so scrolling a card up and down works.
+
+## Design changes
+
+- **"Women only" also forced women to only see women.**
+  That took choice away from them. I split it into two settings:
+  who can see me, and who I see.
+
+- **Then a hidden woman's shell never reached the man she sent it to.**
+  He couldn't see her, so the shell disappeared. Now sending a shell lets
+  that one person see her, and the app tells her before she sends it.
+
+- **Asking for an exact age felt too much.**
+  I replaced it with an "I'm 18 or older" checkbox. The database still says no without it.
+
+- **You couldn't tell someone's gender without guessing from photos.**
+  I added a small ♀ / ♂ / NB label. Screen readers read the full word.
+
+- **Renamed the app to Hippocamp.**
+  SoloMate sounded like dating. I only changed the names people see,
+  not the internal ones, so nothing broke the day before handing in.
+
+## Tests
+
+- **A test failed after the card started scrolling.**
+  The badge was below the screen and hadn't been built yet.
+  The test now scrolls down first, like a real person would.
 
 ## What I'm most proud of
 
